@@ -56,7 +56,7 @@ public class KraftWorkEnergyAccumulation extends StandEntityAction {
                 if (projectile instanceof AbstractArrowEntity && !(projectile instanceof KWItemEntity)) {
                     int kineticEnergy = projectile.getCapability(ProjectileUtilCapProvider.CAPABILITY).map(cap -> cap.getKineticEnergy()).orElse(0);
                     AbstractArrowEntity arrow = (AbstractArrowEntity) projectile;
-                    if (kineticEnergy > 200D) {
+                    if (kineticEnergy > 200) {
                         arrow.setCritArrow(true);
                     }
                 }

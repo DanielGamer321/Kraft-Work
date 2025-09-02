@@ -34,9 +34,8 @@ public class KraftWorkAdvancedRelease extends StandAction {
     }
 
     @Override
-    protected void perform(World world, LivingEntity user, IStandPower power, ActionTarget target) {
-        if (world.isClientSide()) {
-            ClientUtil.openAdvancedReleaseUi();
-        }
+    public boolean clientOnly() {
+        ClientUtil.openAdvancedReleaseUi();
+        return false;
     }
 }

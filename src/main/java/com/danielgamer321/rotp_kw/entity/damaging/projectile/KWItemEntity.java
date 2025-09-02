@@ -14,6 +14,7 @@ import net.minecraft.entity.*;
 import net.minecraft.entity.item.ItemEntity;
 import net.minecraft.entity.monster.SilverfishEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.*;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.network.datasync.DataParameter;
@@ -228,6 +229,22 @@ public class KWItemEntity extends ItemProjectileEntity implements IRendersAsItem
 
     public boolean isBeneficial() {
         return Beneficial;
+    }
+
+    @Override
+    public void playerTouch(PlayerEntity pEntity) {
+        if (!this.level.isClientSide && (this.inGround || this.isNoPhysics()) && this.shakeTime <= 0) {
+            boolean flag = this.pickup == AbstractArrowEntity.PickupStatus.ALLOWED || this.pickup == AbstractArrowEntity.PickupStatus.CREATIVE_ONLY && pEntity.abilities.instabuild || this.isNoPhysics() && this.getOwner().getUUID() == pEntity.getUUID();
+            if (this.pickup == AbstractArrowEntity.PickupStatus.ALLOWED && !pEntity.inventory.add(this.getPickupItem())) {
+                flag = false;
+            }
+
+            if (flag) {
+                pEntity.take(this, 1);
+                this.remove();
+            }
+
+        }
     }
 
     @Override

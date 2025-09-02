@@ -293,14 +293,14 @@ public class GameplayEventHandler {
         if (dmgSource.getDirectEntity() != null) {
             Entity entity = dmgSource.getDirectEntity();
             if ((dmgSource.isProjectile() && !(entity instanceof DamagingEntity && ((DamagingEntity)entity).standDamage())) ||
-                    (isMelee(dmgSource) && entity instanceof LivingEntity && !((LivingEntity)entity).getMainHandItem().isEmpty())) {
+                    (isMelee(dmgSource) && entity instanceof LivingEntity && !(((LivingEntity)entity).getMainHandItem().isEmpty() ||
+                            AddonInteractionUtil.isStandItem(((LivingEntity)entity).getMainHandItem())))) {
                 IStandPower.getStandPowerOptional(target).ifPresent(power -> {
                     if (IStandPower.getStandPowerOptional(target).map(stand ->
                             stand.hasPower() && stand.getType() == AddonStands.KRAFT_WORK.getStandType()).orElse(false) && ((KraftWorkStandType<?>) power.getType()).getStatus(power)
                             && InitStands.KRAFT_WORK_BI_STATUS.get().isUnlocked(power)) {
                         if (!dmgSource.isBypassArmor() && !(entity instanceof StandEntity)) {
-                            event.setAmount(((KraftWorkStandType<?>) power.getType()).KWReduceDamageAmount(
-                                    power, power.getUser(), dmgSource, event.getAmount()));
+                            event.setAmount(((KraftWorkStandType<?>) power.getType()).KWReduceDamageAmount(power, event.getAmount()));
                             power.consumeStamina(30F);
                         }
                         if (dmgSource.isProjectile()) {

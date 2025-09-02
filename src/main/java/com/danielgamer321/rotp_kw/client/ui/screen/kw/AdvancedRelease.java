@@ -5,6 +5,7 @@ import com.danielgamer321.rotp_kw.init.InitStands;
 import com.github.standobyte.jojo.action.ActionTarget;
 import com.github.standobyte.jojo.client.InputHandler;
 import com.github.standobyte.jojo.client.ui.actionshud.ActionsOverlayGui;
+import com.github.standobyte.jojo.client.ui.screen.WasdAllowingScreen;
 import com.github.standobyte.jojo.network.PacketManager;
 import com.github.standobyte.jojo.network.packets.fromclient.ClClickActionPacket;
 import com.github.standobyte.jojo.power.IPower;
@@ -27,7 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @SuppressWarnings("deprecation")
-public class AdvancedRelease extends Screen {
+public class AdvancedRelease extends WasdAllowingScreen {
     static final int WINDOW_WIDTH = 184;
     static final int WINDOW_HEIGHT = 184;
     static final int WINDOW_THIN_BORDER = 10;

@@ -1,6 +1,7 @@
 package com.danielgamer321.rotp_kw.action.stand;
 
 import com.danielgamer321.rotp_kw.entity.damaging.projectile.KWItemEntity;
+import com.danielgamer321.rotp_kw.util.AddonInteractionUtil;
 import com.github.standobyte.jojo.action.ActionConditionResult;
 import com.github.standobyte.jojo.action.ActionTarget;
 import com.github.standobyte.jojo.action.player.ContinuousActionInstance;
@@ -8,11 +9,13 @@ import com.github.standobyte.jojo.action.stand.StandAction;
 import com.github.standobyte.jojo.entity.damaging.projectile.MolotovEntity;
 import com.github.standobyte.jojo.entity.damaging.projectile.TommyGunBulletEntity;
 import com.github.standobyte.jojo.entity.itemprojectile.BladeHatEntity;
+import com.github.standobyte.jojo.entity.itemprojectile.ClackersEntity;
 import com.github.standobyte.jojo.entity.itemprojectile.KnifeEntity;
 import com.github.standobyte.jojo.entity.stand.StandEntity;
 import com.github.standobyte.jojo.init.ModItems;
 import com.github.standobyte.jojo.init.ModSounds;
 import com.github.standobyte.jojo.init.ModStatusEffects;
+import com.github.standobyte.jojo.item.ClackersItem;
 import com.github.standobyte.jojo.item.KnifeItem;
 import com.github.standobyte.jojo.power.impl.stand.IStandPower;
 import com.github.standobyte.jojo.util.general.LazySupplier;
@@ -21,6 +24,7 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.material.Material;
+import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.LivingEntity;
@@ -39,6 +43,7 @@ import net.minecraft.world.gen.feature.structure.Structure;
 import net.minecraft.world.server.ServerWorld;
 
 import javax.annotation.Nullable;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import static com.danielgamer321.rotp_kw.power.impl.stand.type.KraftWorkStandType.*;
@@ -60,6 +65,9 @@ public class KraftWorkPlaceProjectile extends StandAction {
         if (itemToShoot == null || itemToShoot.isEmpty()) {
             return conditionMessage("item_offhand");
         }
+        if (AddonInteractionUtil.isStandItem(itemToShoot)) {
+            return ActionConditionResult.NEGATIVE;
+        }
         if (uselessItems(itemToShoot.getItem())) {
             return conditionMessage("useless_item");
         }
@@ -72,10 +80,12 @@ public class KraftWorkPlaceProjectile extends StandAction {
 
     public static boolean projectileList(ItemStack item, LivingEntity user) {
         ItemStack mainItem = user.getMainHandItem();
+        Map<Enchantment, Integer> enchantments = EnchantmentHelper.getEnchantments(item);
         return
                 item.getItem() instanceof ArrowItem ||
                 item.getItem() instanceof ThrowablePotionItem ||
                 item.getItem() instanceof KnifeItem ||
+                (item.getItem() instanceof ClackersItem && enchantments.isEmpty()) ||
                 (item.getItem() == ModItems.MOLOTOV.get() && mainItem.getItem() == Items.FLINT_AND_STEEL) ||
                 item.getItem() == ModItems.BLADE_HAT.get() ||
                 item.getItem() == Items.TRIDENT ||
@@ -228,6 +238,7 @@ public class KraftWorkPlaceProjectile extends StandAction {
                 proItem instanceof ShootableItem ||
                 proItem instanceof ArmorItem ||
                 proItem instanceof HorseArmorItem ||
+                proItem instanceof ClackersItem ||
                 (proItem.getUseDuration(item) > 0 &&
                 !(proItem instanceof PotionItem) &&
                 !proItem.isEdible());
@@ -315,6 +326,7 @@ public class KraftWorkPlaceProjectile extends StandAction {
                     if (flightTicks == 0) {
                         knife.setPos(knife.getX() + userView.x * 0.5D, itemOwner.getY(0.5D) + 0.5D, knife.getZ() + userView.z * 0.5D);
                     }
+                    knife.setKnifeType(AddonInteractionUtil.isScalpel(item) ? KnifeEntity.TexVariant.SCALPEL : KnifeEntity.TexVariant.KNIFE);
                     knife.setTimeStopFlightTicks(flightTicks);
                     knife.shootFromRotation(itemOwner, 1.5F, i == 0 ? 1.0F : 16.0F);
                     knife.setBaseDamage(knife.getBaseDamage() / 6);
@@ -429,6 +441,16 @@ public class KraftWorkPlaceProjectile extends StandAction {
                 if (itemOwner instanceof PlayerEntity) {
                     ((PlayerEntity)itemOwner).getCooldowns().addCooldown(proItem, 10);
                 }
+            }
+            if (proItem instanceof ClackersItem) {
+                ClackersEntity clackers = new ClackersEntity(world, itemOwner);
+                clackers.shootFromRotation(itemOwner, 1.5F, 1.0F);
+                clackers.setBaseDamage(clackers.getBaseDamage() / 6);
+                clackers.setOwner(user);
+                TagServerSide(clackers, lock_id, true);
+                world.addFreshEntity(clackers);
+                setCanUpdateServerSide(clackers, false);
+                setPositionLockingServerSide(clackers, true);
             }
             if (proItem == Items.FIREWORK_ROCKET) {
                 FireworkRocketEntity firework = new FireworkRocketEntity(world, item, itemOwner, itemOwner.getX(), itemOwner.getEyeY() - (double)0.15F, itemOwner.getZ(), true);
