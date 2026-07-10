@@ -17,6 +17,7 @@ import com.github.standobyte.jojo.item.SatiporojaScarfItem;
 import com.github.standobyte.jojo.power.impl.stand.IStandPower;
 import com.github.standobyte.jojo.util.general.LazySupplier;
 
+import com.github.standobyte.jojo.util.mod.JojoModUtil;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.item.ArmorStandEntity;
@@ -45,6 +46,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.vector.Vector3d;
 import net.minecraft.world.World;
+import net.minecraftforge.common.ForgeMod;
 
 import javax.annotation.Nullable;
 import java.util.stream.Stream;
@@ -230,7 +232,15 @@ public class KraftWorkLockTarget extends StandAction {
 
     @Override
     public int getHoldDurationToFire(IStandPower power) {
-        return getTarget() ? 0 : super.getHoldDurationToFire(power);
+        if (power.getUser() != null) {
+            LivingEntity user = power.getUser();
+            LivingEntity entity = power.isActive() && power.getStandManifestation() instanceof StandEntity && ((StandEntity) power.getStandManifestation()).isManuallyControlled() ?
+                    (StandEntity) power.getStandManifestation() : user ;
+            RayTraceResult rayTrace = JojoModUtil.rayTrace(entity.getEyePosition(1.0F), entity.getLookAngle(), user.getAttributeValue(ForgeMod.REACH_DISTANCE.get()),
+                    entity.level, entity, e -> !e.is(user), 0, 0);
+            return rayTrace.getType() == RayTraceResult.Type.BLOCK ? 0 : super.getHoldDurationToFire(power);
+        }
+        return super.getHoldDurationToFire(power);
     }
 
     @Override

@@ -6,6 +6,7 @@ import com.danielgamer321.rotp_kw.power.impl.stand.type.KraftWorkStandType;
 import com.github.standobyte.jojo.action.ActionConditionResult;
 import com.github.standobyte.jojo.action.ActionTarget;
 import com.github.standobyte.jojo.action.stand.StandAction;
+import com.github.standobyte.jojo.entity.stand.StandEntity;
 import com.github.standobyte.jojo.power.impl.stand.IStandPower;
 import com.github.standobyte.jojo.util.general.LazySupplier;
 import com.github.standobyte.jojo.util.mod.JojoModUtil;
@@ -13,6 +14,7 @@ import com.github.standobyte.jojo.util.mod.JojoModUtil;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -37,11 +39,13 @@ public class KraftWorkReleaseTarget extends StandAction {
             return ActionConditionResult.NEGATIVE;
         }
         String lock_id = String.valueOf(user.getUUID());
-        RayTraceResult rayTrace = JojoModUtil.rayTrace(user.getEyePosition(1.0F), user.getLookAngle(), DETECTION_RANGE,
-                user.level, user, e -> !(e.is(user)), 0, 0);
+        LivingEntity entity = power.isActive() && power.getStandManifestation() instanceof StandEntity && ((StandEntity) power.getStandManifestation()).isManuallyControlled() ?
+                (StandEntity) power.getStandManifestation() : user ;
+        RayTraceResult rayTrace = JojoModUtil.rayTrace(entity.getEyePosition(1.0F), entity.getLookAngle(), DETECTION_RANGE,
+                entity.level, entity, e -> !(e.is(user)), 0, 0);
         if (rayTrace.getType() == RayTraceResult.Type.ENTITY) {
-            Entity entity = ((EntityRayTraceResult) rayTrace).getEntity();
-            if (!entity.getTags().contains(lock_id)) {
+            Entity targetEntity = ((EntityRayTraceResult) rayTrace).getEntity();
+            if (!targetEntity.getTags().contains(lock_id)) {
                 return ActionConditionResult.NEGATIVE;
             }
         }
@@ -58,7 +62,7 @@ public class KraftWorkReleaseTarget extends StandAction {
                         return ActionConditionResult.NEGATIVE;
                     }
                     else {
-                        return ActionConditionResult.POSITIVE;
+                        return super.checkSpecificConditions(user, power, target);
                     }
                 }
             }
@@ -71,8 +75,10 @@ public class KraftWorkReleaseTarget extends StandAction {
 
     @Override
     protected void perform(World world, LivingEntity user, IStandPower power, ActionTarget target) {
-        RayTraceResult rayTrace = JojoModUtil.rayTrace(user.getEyePosition(1.0F), user.getLookAngle(), DETECTION_RANGE,
-                user.level, user, e -> !(e.is(user)), 0, 0);
+        LivingEntity entity = power.isActive() && power.getStandManifestation() instanceof StandEntity && ((StandEntity) power.getStandManifestation()).isManuallyControlled() ?
+                (StandEntity) power.getStandManifestation() : user ;
+        RayTraceResult rayTrace = JojoModUtil.rayTrace(entity.getEyePosition(1.0F), entity.getLookAngle(), DETECTION_RANGE,
+                entity.level, entity, e -> !(e.is(user)), 0, 0);
         if (rayTrace.getType() == RayTraceResult.Type.BLOCK) {
             BlockRayTraceResult blockResult = (BlockRayTraceResult) rayTrace;
             BlockPos blockPos = blockResult.getBlockPos();
@@ -82,9 +88,9 @@ public class KraftWorkReleaseTarget extends StandAction {
             }
         }
         else if (rayTrace.getType() == RayTraceResult.Type.ENTITY) {
-            Entity entity = ((EntityRayTraceResult) rayTrace).getEntity();
-            KraftWorkStandType.setPositionLockingServerSide(entity, false);
-            entity.getCapability(EntityUtilCapProvider.CAPABILITY).ifPresent(cap -> cap.setPositionLocking(false));
+            Entity targetEntity = ((EntityRayTraceResult) rayTrace).getEntity();
+            KraftWorkStandType.setPositionLockingServerSide(targetEntity, false);
+            targetEntity.getCapability(EntityUtilCapProvider.CAPABILITY).ifPresent(cap -> cap.setPositionLocking(false));
         }
     }
 
@@ -117,8 +123,10 @@ public class KraftWorkReleaseTarget extends StandAction {
     }
 
     private boolean getTarget(LivingEntity user) {
-        RayTraceResult target = JojoModUtil.rayTrace(user.getEyePosition(1.0F), user.getLookAngle(), DETECTION_RANGE,
-                user.level, user, e -> !(e.is(user)), 0, 0);
+        Entity cameraEntity = Minecraft.getInstance().cameraEntity;
+        LivingEntity entity = cameraEntity instanceof LivingEntity && cameraEntity != user ? (LivingEntity) cameraEntity : user;
+        RayTraceResult target = JojoModUtil.rayTrace(entity.getEyePosition(1.0F), entity.getLookAngle(), DETECTION_RANGE,
+                entity.level, entity, e -> !(e.is(user)), 0, 0);
         if (target.getType() == RayTraceResult.Type.BLOCK) {
             BlockRayTraceResult blockResult = (BlockRayTraceResult) target;
             BlockPos block = blockResult.getBlockPos();
