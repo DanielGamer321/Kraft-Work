@@ -1,4 +1,6 @@
 {
+  "rotp_kw.config.KraftWorkPHF": "Activar variante de Purple Haze Feedback",
+
   "effect.rotp_kw.locked_position": "Posición bloqueada",
   "effect.rotp_kw.locked_main_hand": "Mano principal bloqueada",
   "effect.rotp_kw.locked_off_hand": "Mano izquierda bloqueada",
@@ -15,12 +17,11 @@
   "manage_projectiles.release_beneficial_items": "Liberar artículos beneficiosos",
   "manage_projectiles.exit_button": "Salir",
   
-  "entity.jojo.kraft_work": "Kraft Work",
-  "stand.rotp_kw.kraft_work": "Kraft Work",
   "action.rotp_kw.kraft_work_punch": "Puñetazo",
   "action.rotp_kw.kraft_work_heavy_punch": "Golpe fuerte",
   "action.rotp_kw.kraft_work_combo_punch": "Golpe fuerte",
   "action.rotp_kw.kraft_work_lock_armor": "Bloquear armadura",
+  "action.rotp_kw.kraft_work_lock_armor.alt": "bloquear objetivo",
   "action.rotp_kw.kraft_work_barrage": "Bombardeo de puñetazos",
   "action.rotp_kw.kraft_work_place_projectile": "Colocar proyectil",
   "action.rotp_kw.kraft_work_place_projectile.item": "Colocar artículo",
@@ -33,6 +34,8 @@
   "action.rotp_kw.kraft_work_energy_accumulation": "Dar energía cinética",
   "action.rotp_kw.kraft_work_release_projectile": "Liberar proyectil",
   "action.rotp_kw.kraft_work_advanced_release": "Liberacion avanzada",
+  "kraft_work_launch_blocks": "Lanzar bloque imbuido",
+  "kraft_work_launch_blocks.plural": "Lanzar bloques imbuidos",
   "action.rotp_kw.kraft_work_bi_status": "Bloqueo de artículos dañinos",
   "jojo.message.action_condition.you_are_not_in_survival": "No estás en la supervivencia",
   "jojo.message.action_condition.target_without_equipment": "El objetivo no tiene artículos equipados",

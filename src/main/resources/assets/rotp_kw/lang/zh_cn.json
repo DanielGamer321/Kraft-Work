@@ -21,6 +21,7 @@
   "action.rotp_kw.kraft_work_heavy_punch": "重拳",
   "action.rotp_kw.kraft_work_combo_punch": "重拳",
   "action.rotp_kw.kraft_work_lock_armor": "锁定装备",
+  "action.rotp_kw.kraft_work_lock_armor.alt": "锁定目标",
   "action.rotp_kw.kraft_work_barrage": "连打",
   "action.rotp_kw.kraft_work_place_projectile": "释放抛射物",
   "action.rotp_kw.kraft_work_place_projectile.item": "锁定物品至面前",

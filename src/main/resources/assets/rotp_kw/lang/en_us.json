@@ -1,4 +1,6 @@
 {
+  "rotp_kw.config.KraftWorkPHF": "Activate Purple Haze Feedback variant",
+
   "effect.rotp_kw.locked_position": "Locked Position",
   "effect.rotp_kw.locked_main_hand": "Locked Main Hand",
   "effect.rotp_kw.locked_off_hand": "Locked Off Hand",
@@ -21,6 +23,7 @@
   "action.rotp_kw.kraft_work_heavy_punch": "Heavy Punch",
   "action.rotp_kw.kraft_work_combo_punch": "Heavy Punch",
   "action.rotp_kw.kraft_work_lock_armor": "Lock Armor",
+  "action.rotp_kw.kraft_work_lock_armor.alt": "Lock target",
   "action.rotp_kw.kraft_work_barrage": "Punch Barrage",
   "action.rotp_kw.kraft_work_place_projectile": "Place projectile",
   "action.rotp_kw.kraft_work_place_projectile.item": "Place item",
@@ -33,6 +36,8 @@
   "action.rotp_kw.kraft_work_energy_accumulation": "Give kinetic energy",
   "action.rotp_kw.kraft_work_release_projectile": "Release projectile",
   "action.rotp_kw.kraft_work_advanced_release": "Advanced release",
+  "kraft_work_launch_blocks": "Launch imbued block",
+  "kraft_work_launch_blocks.plural": "Launch imbued blocks",
   "action.rotp_kw.kraft_work_bi_status": "Blocking of harmful items",
   "jojo.message.action_condition.you_are_not_in_survival": "You are not in survival",
   "jojo.message.action_condition.target_without_equipment": "The target has no equipped items",
