@@ -115,6 +115,10 @@ public class InitStands {
                     .ignoresPerformerStun()
                     .shiftVariationOf(KRAFT_WORK_RELEASE_PROJECTILE)));
 
+    public static final RegistryObject<StandAction> KRAFT_WORK_LAUNCH_BLOCKS = ACTIONS.register("kraft_work_launch_blocks",
+            () -> new KraftWorkLaunchBlocks(new StandAction.Builder()
+                    .resolveLevelToUnlock(3)));
+
     public static final RegistryObject<StandAction> KRAFT_WORK_BI_STATUS = ACTIONS.register("kraft_work_bi_status",
             () -> new KraftWorkBlockingItemsStatus(new StandAction.Builder()
                     .resolveLevelToUnlock(3).isTrained()
@@ -138,6 +142,7 @@ public class InitStands {
                                     KRAFT_WORK_LOCK_TARGET.get(),
                                     KRAFT_WORK_ENERGY_ACCUMULATION.get(),
                                     KRAFT_WORK_RELEASE_PROJECTILE.get(),
+                                    KRAFT_WORK_LAUNCH_BLOCKS.get(),
                                     KRAFT_WORK_BI_STATUS.get()
                             )
                             .defaultStats(StandStats.class, new StandStats.Builder()

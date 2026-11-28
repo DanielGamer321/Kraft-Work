@@ -8,9 +8,11 @@ import com.github.standobyte.jojo.action.ActionTarget;
 import com.github.standobyte.jojo.action.stand.StandEntityActionModifier;
 import com.github.standobyte.jojo.action.stand.punch.IPunch;
 import com.github.standobyte.jojo.action.stand.punch.StandEntityPunch;
+import com.github.standobyte.jojo.client.InputHandler;
 import com.github.standobyte.jojo.entity.stand.StandEntity;
 import com.github.standobyte.jojo.entity.stand.StandEntityTask;
 import com.github.standobyte.jojo.power.impl.stand.IStandPower;
+import com.github.standobyte.jojo.util.general.LazySupplier;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -26,7 +28,14 @@ import net.minecraft.inventory.EquipmentSlotType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ShieldItem;
 import net.minecraft.potion.EffectInstance;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.World;
+
+import javax.annotation.Nullable;
+import java.util.stream.Stream;
+
+import static com.danielgamer321.rotp_kw.action.stand.KraftWorkLockTarget.KraftWorkPHF;
 
 public class KraftWorkLockArmor extends StandEntityActionModifier {
 
@@ -51,7 +60,7 @@ public class KraftWorkLockArmor extends StandEntityActionModifier {
                             ((PlayerEntity)targetEntity).abilities.instabuild)) {
                         return ActionConditionResult.NEGATIVE;
                     }
-                    else if (!EntitiesWithItems(targetEntity)) {
+                    else if (!EntitiesWithItems(targetEntity) && !KraftWorkPHF()) {
                         return ActionConditionResult.NEGATIVE;
                     }
                 }
@@ -154,7 +163,19 @@ public class KraftWorkLockArmor extends StandEntityActionModifier {
                                     targetEntity.addEffect(new EffectInstance(InitEffects.FULL_TRANSPORT_LOCKED.get(), 19999980, 0, false, false, true));
                                     stand.consumeStamina(5);
                                 }
+                                if (KraftWorkPHF()) {
+                                    targetEntity.addEffect(new EffectInstance(InitEffects.LOCKED_POSITION.get(), 19999980, 0, false, false, true));
+                                    stand.consumeStamina(5);
+                                }
                             }
+                        });
+                        KraftWorkStandType.setPositionLockingServerSide(entity, true);
+                        KraftWorkStandType.TagServerSide(entity, lock_id, true);
+                    }
+                    else if (KraftWorkPHF()) {
+                        IStandPower.getStandPowerOptional(user).ifPresent(stand -> {
+                            targetEntity.addEffect(new EffectInstance(InitEffects.LOCKED_POSITION.get(), 19999980, 0, false, false, true));
+                            stand.consumeStamina(5);
                         });
                         KraftWorkStandType.setPositionLockingServerSide(entity, true);
                         KraftWorkStandType.TagServerSide(entity, lock_id, true);
@@ -173,4 +194,59 @@ public class KraftWorkLockArmor extends StandEntityActionModifier {
 
 
     protected class TriggeredFlag {}
+
+    @Override
+    public String getTranslationKey(IStandPower power, ActionTarget target) {
+        String key = super.getTranslationKey(power, target);
+        if (getAlt()) {
+            key += ".alt";
+        }
+        return key;
+    }
+
+    private final LazySupplier<ResourceLocation> altTex =
+            new LazySupplier<>(() -> makeIconVariant(this, "_alt"));
+    @Override
+    public ResourceLocation getIconTexturePath(@Nullable IStandPower power) {
+        if (power != null && getAlt()) {
+            return altTex.get();
+        }
+        else {
+            return super.getIconTexturePath(power);
+        }
+    }
+
+    private boolean getAlt() {
+        RayTraceResult target = InputHandler.getInstance().mouseTarget;
+        ActionTarget actionTarget = ActionTarget.fromRayTraceResult(target);
+        Entity entity = actionTarget.getEntity();
+        if (entity instanceof LivingEntity) {
+            return !EntitiesWithItems((LivingEntity) entity) && KraftWorkPHF();
+        }
+        return false;
+    }
+
+
+
+    @Deprecated
+    private ResourceLocation altTexPath;
+    @Deprecated
+    @Override
+    public ResourceLocation getTexture(IStandPower power) {
+        ResourceLocation resLoc = getRegistryName();
+        if (getAlt()) {
+            if (altTexPath == null) {
+                altTexPath = new ResourceLocation(resLoc.getNamespace(), resLoc.getPath() + "_alt");
+            }
+            resLoc = altTexPath;
+        }
+        return resLoc;
+    }
+
+    @Deprecated
+    @Override
+    public Stream<ResourceLocation> getTexLocationstoLoad() {
+        ResourceLocation resLoc = getRegistryName();
+        return Stream.of(resLoc, new ResourceLocation(resLoc.getNamespace(), resLoc.getPath() + "_alt"));
+    }
 }

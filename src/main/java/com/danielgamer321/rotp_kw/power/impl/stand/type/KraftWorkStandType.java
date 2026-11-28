@@ -162,7 +162,6 @@ public class KraftWorkStandType<T extends StandStats> extends EntityStandType<T>
                     }
                 }
             });
-
         }
         super.tickUser(user, power);
     }

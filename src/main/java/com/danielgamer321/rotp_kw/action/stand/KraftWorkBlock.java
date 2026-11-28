@@ -88,7 +88,8 @@ public class KraftWorkBlock extends StandEntityBlock {
                                 if (!(entity instanceof ModdedProjectileEntity &&
                                         ((ModdedProjectileEntity) projectile).standDamage()) && projectile.getOwner() != user) {
                                     if (userPower.getResolveLevel() >= 3) {
-                                        projectile.shootFromRotation(user, user.xRot, user.yRot, 0.0F, 0.001F, 1.0F);
+                                        projectile.shootFromRotation(user, user.xRot, user.yRot, 0.0F, 0.001F,
+                                                standEntity.getProjectileInaccuracy(1.0F));
                                     }
                                     if (!(projectile instanceof EnderPearlEntity || (projectile instanceof ItemProjectileEntity &&
                                             !(projectile instanceof KWItemEntity)))) {

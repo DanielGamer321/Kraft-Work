@@ -1,5 +1,6 @@
 package com.danielgamer321.rotp_kw.action.stand;
 
+import com.danielgamer321.rotp_kw.RotpKraftWorkConfig;
 import com.danielgamer321.rotp_kw.capability.entity.EntityUtilCapProvider;
 import com.danielgamer321.rotp_kw.entity.KWBlockEntity;
 import com.danielgamer321.rotp_kw.init.InitEffects;
@@ -16,8 +17,8 @@ import com.github.standobyte.jojo.item.GlovesItem;
 import com.github.standobyte.jojo.item.SatiporojaScarfItem;
 import com.github.standobyte.jojo.power.impl.stand.IStandPower;
 import com.github.standobyte.jojo.util.general.LazySupplier;
-
 import com.github.standobyte.jojo.util.mod.JojoModUtil;
+
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.item.ArmorStandEntity;
@@ -72,7 +73,7 @@ public class KraftWorkLockTarget extends StandAction {
                             ((PlayerEntity)targetEntity).abilities.instabuild)) {
                         return ActionConditionResult.NEGATIVE;
                     }
-                    else if (!EntitiesWithItems(targetEntity)) {
+                    else if (!EntitiesWithItems(targetEntity) && !KraftWorkPHF()) {
                         return conditionMessage("target_without_equipment");
                     }
                 }
@@ -96,6 +97,10 @@ public class KraftWorkLockTarget extends StandAction {
             return ActionConditionResult.NEGATIVE;
         }
         return super.checkSpecificConditions(user, power, target);
+    }
+
+    public static boolean KraftWorkPHF() {
+        return RotpKraftWorkConfig.getCommonConfigInstance(false).KraftWorkPHF.get();
     }
 
     private boolean EntitiesWithItems(LivingEntity target) {
@@ -138,9 +143,9 @@ public class KraftWorkLockTarget extends StandAction {
                 if (blockPos != null) {
                     world.getEntitiesOfClass(KWBlockEntity.class,
                             new AxisAlignedBB(Vector3d.atCenterOf(blockPos), Vector3d.atCenterOf(blockPos))).forEach(Entity::remove);
-                    KWBlockEntity lockedPosition = new KWBlockEntity(world, target.getBlockPos());
+                    KWBlockEntity lockedPosition = new KWBlockEntity(world, blockPos, world.getBlockState(blockPos));
                     lockedPosition.setLockedPosition(user);
-                    KraftWorkStandType.TagServerSide(lockedPosition, lock_id, true);
+//                    KraftWorkStandType.TagServerSide(lockedPosition, lock_id, true);
                     world.addFreshEntity(lockedPosition);
                 }
                 break;
@@ -213,14 +218,21 @@ public class KraftWorkLockTarget extends StandAction {
                             }
                             cost = 10 * (cost - 1);
                             stand.consumeStamina(cost);
+                            KraftWorkStandType.setPositionLockingServerSide(entity, true);
+                            KraftWorkStandType.TagServerSide(entity, lock_id, true);
                         });
+                    }
+                    else if (KraftWorkPHF()) {
+                        living.addEffect(new EffectInstance(InitEffects.LOCKED_POSITION.get(), 19999980, 0, false, false, true));
+                        KraftWorkStandType.setPositionLockingServerSide(entity, true);
+                        KraftWorkStandType.TagServerSide(entity, lock_id, true);
                     }
                 }
                 else {
                     KraftWorkStandType.setCanUpdateServerSide(entity, false);
+                    KraftWorkStandType.setPositionLockingServerSide(entity, true);
+                    KraftWorkStandType.TagServerSide(entity, lock_id, true);
                 }
-                KraftWorkStandType.setPositionLockingServerSide(entity, true);
-                KraftWorkStandType.TagServerSide(entity, lock_id, true);
                 break;
             }
         }
@@ -235,7 +247,7 @@ public class KraftWorkLockTarget extends StandAction {
         if (power.getUser() != null) {
             LivingEntity user = power.getUser();
             LivingEntity entity = power.isActive() && power.getStandManifestation() instanceof StandEntity && ((StandEntity) power.getStandManifestation()).isManuallyControlled() ?
-                    (StandEntity) power.getStandManifestation() : user ;
+                    (StandEntity) power.getStandManifestation() : user;
             RayTraceResult rayTrace = JojoModUtil.rayTrace(entity.getEyePosition(1.0F), entity.getLookAngle(), user.getAttributeValue(ForgeMod.REACH_DISTANCE.get()),
                     entity.level, entity, e -> !e.is(user), 0, 0);
             return rayTrace.getType() == RayTraceResult.Type.BLOCK ? 0 : super.getHoldDurationToFire(power);
