@@ -57,6 +57,9 @@ public class KraftWorkLaunchBlocks extends StandAction {
             ItemStack item = user.getOffhandItem();
             String lock_id = String.valueOf(user.getUUID());
             int blocksToThrow = Math.min(item.getCount(), 9);
+            IStandPower.getStandPowerOptional(user).ifPresent(stand -> {
+                stand.consumeStamina(5);
+            });
             for (int i = 0; i < blocksToThrow; i++) {
                 KWBlockLaunchedEntity blockLaunched = new KWBlockLaunchedEntity(user, world);
                 blockLaunched.setItem(item);

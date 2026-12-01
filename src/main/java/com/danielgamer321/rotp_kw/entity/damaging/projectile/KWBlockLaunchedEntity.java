@@ -2,7 +2,6 @@ package com.danielgamer321.rotp_kw.entity.damaging.projectile;
 
 import com.danielgamer321.rotp_kw.entity.KWBlockEntity;
 import com.danielgamer321.rotp_kw.init.InitEntities;
-import com.danielgamer321.rotp_kw.power.impl.stand.type.KraftWorkStandType;
 import com.github.standobyte.jojo.entity.itemprojectile.ItemProjectileEntity;
 
 import net.minecraft.block.BlockState;
@@ -30,7 +29,7 @@ public class KWBlockLaunchedEntity extends ItemProjectileEntity {
     private int lpFlightTicks = 4;
 
     public KWBlockLaunchedEntity(LivingEntity shooter, World world) {
-        super(InitEntities.KW_ITEM.get(), shooter, world);
+        super(InitEntities.KW_BLOCK_LAUNCHED.get(), shooter, world);
     }
 
     public KWBlockLaunchedEntity(EntityType<? extends KWBlockLaunchedEntity> type, World world) {

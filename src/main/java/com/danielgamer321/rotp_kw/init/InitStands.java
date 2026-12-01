@@ -116,7 +116,7 @@ public class InitStands {
                     .shiftVariationOf(KRAFT_WORK_RELEASE_PROJECTILE)));
 
     public static final RegistryObject<StandAction> KRAFT_WORK_LAUNCH_BLOCKS = ACTIONS.register("kraft_work_launch_blocks",
-            () -> new KraftWorkLaunchBlocks(new StandAction.Builder()
+            () -> new KraftWorkLaunchBlocks(new StandAction.Builder().cooldown(5)
                     .resolveLevelToUnlock(3)));
 
     public static final RegistryObject<StandAction> KRAFT_WORK_BI_STATUS = ACTIONS.register("kraft_work_bi_status",
